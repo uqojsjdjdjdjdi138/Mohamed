@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>تتبع الهيكل والزوايا مع الفيديو</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#eef2f6;--surface:#fff;--ink:#12202e;--muted:#5a6b7b;--line:#cfd8e1;--accent:#1f5fd6;--accent-ink:#fff;
+padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1822;--surface:#17232f;--ink:#e8eef4;--muted:#9fb0c0;--line:#2b3a49;--accent:#6aa0ff;--accent-ink:#0b1420}}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Arabic",Tahoma,"Segoe UI",sans-serif;line-height:1.8;font-size:16.5px}
+main{max-width:860px;margin:0 auto;padding:24px 16px 56px}
+h1{font-size:clamp(24px,5vw,36px);margin:0 0 6px}
+.lead{color:var(--muted);margin:0 0 18px}
+.drop{display:block;border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center;cursor:pointer;color:var(--muted);background:var(--surface)}
+.drop:hover,.drop:focus-within{border-color:var(--accent)}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.stage{position:relative;margin-top:14px;background:#000;border-radius:12px;overflow:hidden;min-height:140px}
+canvas{display:block;width:100%;height:auto;max-height:70vh;margin:0 auto;object-fit:contain}
+.msg{position:absolute;inset:0;display:grid;place-items:center;color:#cfd8e1;text-align:center;padding:16px;pointer-events:none}
+.msg:empty{display:none}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.ctl input[type=range]{flex:1 1 180px;accent-color:var(--accent)}
+button,select{font:inherit;font-size:15.5px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:7px 14px}
+button.main{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+button[disabled],select[disabled],input[disabled]{opacity:.5}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.card small{color:var(--muted);display:block;font-size:14px}
+.card b{font-size:28px;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;margin-top:16px;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:15.5px}
+th,td{padding:8px 12px;text-align:start;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:500}
+tr:last-child td{border-bottom:0}
+td{font-variant-numeric:tabular-nums}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.note{color:var(--muted);font-size:14.5px;margin-top:16px}
+</style>
+</head>
+<body>
+<main>
+  <h1>الهيكل والزوايا فوق الفيديو</h1>
+  <p class="lead">يتتبع الهيكل العظمي إطارًا بإطار أثناء تشغيل الفيديو، ويحسب زوايا الركبة والورك والكوع وميل الجذع لحظيًا. كل المعالجة تتم على جهازك.</p>
+
+  <label class="drop" for="file"><span id="fname">اضغط لاختيار فيديو</span><input type="file" id="file" accept="video/*"></label>
+
+  <div class="stage"><canvas id="c" width="640" height="360"></canvas><div class="msg" id="msg">جارٍ تحميل نموذج تتبع الحركة…</div></div>
+
+  <div class="ctl">
+    <button class="main" id="play" type="button" disabled>تشغيل</button>
+    <input type="range" id="seek" min="0" max="1000" value="0" disabled aria-label="موضع الفيديو">
+    <select id="rate" disabled aria-label="سرعة التشغيل"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option></select>
+    <label><input type="checkbox" id="showAng" checked> إظهار الزوايا</label>
+  </div>
+
+  <div class="cards">
+    <div class="card"><small>زاوية الركبة</small><b id="vKnee">—</b></div>
+    <div class="card"><small>زاوية الورك</small><b id="vHip">—</b></div>
+    <div class="card"><small>زاوية الكوع</small><b id="vElbow">—</b></div>
+    <div class="card"><small>ميل الجذع عن العمودي</small><b id="vTrunk">—</b></div>
+  </div>
+  <p class="note" id="side"></p>
+
+  <table>
+    <thead><tr><th>القياس</th><th>الأقل</th><th>الأعلى</th></tr></thead>
+    <tbody id="tb"></tbody>
+  </table>
+  <div class="row"><button id="copy" type="button" disabled>نسخ ملخص الزوايا</button><span id="cstat" class="note" style="margin:0"></span></div>
+
+  <p class="note">الزوايا محسوبة على مستوى الصورة (ثنائية الأبعاد)، فأدقها عند التصوير من الجانب مع ظهور الجسم كاملًا وإضاءة جيدة. هذا إرشاد تدريبي وليس تشخيصًا طبيًا.</p>
+</main>
+
+<script type="module">
+const CDN="https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+const MODEL="https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
+const $=id=>document.getElementById(id);
+const c=$("c"),ctx=c.getContext("2d"),msg=$("msg"),play=$("play"),seek=$("seek"),rate=$("rate");
+const vid=document.createElement("video");vid.playsInline=true;vid.muted=true;vid.preload="auto";
+let pl=null,lib=null,fileset=null,usingGPU=false,prev=null,lastTs=0,dragging=false,n=0;
+const LABELS={knee:"الركبة",hip:"الورك",elbow:"الكوع",trunk:"ميل الجذع"};
+let stats={};resetStats();
+
+function resetStats(){stats={knee:[1e9,-1e9],hip:[1e9,-1e9],elbow:[1e9,-1e9],trunk:[1e9,-1e9]};renderStats();}
+function renderStats(){
+  const tb=$("tb");tb.textContent="";
+  Object.keys(LABELS).forEach(k=>{
+    const [a,b]=stats[k],tr=document.createElement("tr");
+    [LABELS[k],a>b?"—":a+"°",a>b?"—":b+"°"].forEach(t=>{const td=document.createElement("td");td.textContent=t;tr.appendChild(td);});
+    tb.appendChild(tr);
+  });
+}
+
+async function make(delegate){
+  return lib.PoseLandmarker.createFromOptions(fileset,{baseOptions:{modelAssetPath:MODEL,delegate},runningMode:"VIDEO",numPoses:1,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.5,minTrackingConfidence:.5});
+}
+async function init(){
+  try{
+    lib=await import(CDN+"/vision_bundle.mjs");
+    fileset=await lib.FilesetResolver.forVisionTasks(CDN+"/wasm");
+    try{pl=await make("GPU");usingGPU=true;}catch(e){pl=await make("CPU");usingGPU=false;}
+    msg.textContent=vid.src?"":"اختر فيديو للبدء";
+    if(vid.src)frame();
+  }catch(e){
+    msg.textContent="تعذّر تحميل نموذج التتبع. تأكد من اتصال الإنترنت ثم أعد فتح الصفحة.";
+  }
+}
+
+const CONN=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28],[27,31],[28,32],[27,29],[28,30]];
+function ang(a,b,d){
+  const v=[a[0]-b[0],a[1]-b[1]],w=[d[0]-b[0],d[1]-b[1]],m=Math.hypot(v[0],v[1])*Math.hypot(w[0],w[1]);
+  if(!m)return null;
+  return Math.round(Math.acos(Math.max(-1,Math.min(1,(v[0]*w[0]+v[1]*w[1])/m)))*180/Math.PI);
+}
+function trunk(h,s){return Math.round(Math.abs(Math.atan2(s[0]-h[0],-(s[1]-h[1])))*180/Math.PI);}
+
+function frame(){
+  if(!vid.videoWidth)return;
+  const W=vid.videoWidth,H=vid.videoHeight;
+  if(c.width!==W||c.height!==H){c.width=W;c.height=H;}
+  ctx.drawImage(vid,0,0,W,H);
+  if(!pl)return;
+  let r;
+  try{
+    lastTs=Math.max(performance.now(),lastTs+1);
+    r=pl.detectForVideo(vid,lastTs);
+  }catch(e){
+    if(usingGPU){usingGPU=false;make("CPU").then(p=>{pl=p;}).catch(()=>{});}
+    return;
+  }
+  const raw=r&&r.landmarks&&r.landmarks[0];
+  if(!raw){prev=null;return;}
+  const lm=raw.map((p,i)=>{const q=prev&&prev[i];return q?{x:q.x*.5+p.x*.5,y:q.y*.5+p.y*.5,v:p.visibility}:{x:p.x,y:p.y,v:p.visibility};});
+  prev=lm;
+  const P=i=>[lm[i].x*W,lm[i].y*H],ok=i=>lm[i].v>.4;
+  const u=Math.max(2,W/200);
+  ctx.lineCap="round";ctx.shadowColor="rgba(0,0,0,.85)";ctx.shadowBlur=u*2;
+  ctx.strokeStyle="#3df0c0";ctx.lineWidth=u*1.3;
+  CONN.forEach(([a,b])=>{if(ok(a)&&ok(b)){const p=P(a),q=P(b);ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.stroke();}});
+  if(ok(0)&&ok(11)&&ok(12)){const a=P(0),s1=P(11),s2=P(12),m=[(s1[0]+s2[0])/2,(s1[1]+s2[1])/2];ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(m[0],m[1]);ctx.stroke();}
+  ctx.fillStyle="#ffd23d";
+  [0,11,12,13,14,15,16,23,24,25,26,27,28,29,30,31,32].forEach(i=>{if(ok(i)){const p=P(i);ctx.beginPath();ctx.arc(p[0],p[1],u*1.7,0,6.2832);ctx.fill();}});
+
+  // اختيار الجانب الأوضح
+  const vis=a=>a.reduce((s,i)=>s+lm[i].v,0)/a.length;
+  const L=[11,13,15,23,25,27],R=[12,14,16,24,26,28];
+  const left=vis(L)>=vis(R),I=left?{s:11,e:13,w:15,h:23,k:25,a:27}:{s:12,e:14,w:16,h:24,k:26,a:28};
+  const knee=ang(P(I.h),P(I.k),P(I.a)),hip=ang(P(I.s),P(I.h),P(I.k)),elbow=ang(P(I.s),P(I.e),P(I.w)),tr=trunk(P(I.h),P(I.s));
+  const val={knee,hip,elbow,trunk:tr};
+  $("vKnee").textContent=knee==null?"—":knee+"°";$("vHip").textContent=hip==null?"—":hip+"°";
+  $("vElbow").textContent=elbow==null?"—":elbow+"°";$("vTrunk").textContent=tr+"°";
+  $("side").textContent=left?"الجانب المعروض: الأيسر (الأوضح في الصورة).":"الجانب المعروض: الأيمن (الأوضح في الصورة).";
+  Object.keys(val).forEach(k=>{const v=val[k];if(v!=null){if(v<stats[k][0])stats[k][0]=v;if(v>stats[k][1])stats[k][1]=v;}});
+  if(++n%6===0)renderStats();
+  if($("showAng").checked){
+    ctx.shadowBlur=0;ctx.font="700 "+Math.round(W/34)+"px sans-serif";ctx.lineWidth=u*1.2;ctx.strokeStyle="#000";ctx.fillStyle="#fff";
+    [[I.k,knee],[I.h,hip],[I.e,elbow]].forEach(([i,v])=>{if(v!=null&&ok(i)){const p=P(i),t=v+"°";ctx.strokeText(t,p[0]+u*4,p[1]-u*3);ctx.fillText(t,p[0]+u*4,p[1]-u*3);}});
+  }
+}
+
+function loop(){
+  frame();
+  if(!vid.paused&&!vid.ended){vid.requestVideoFrameCallback?vid.requestVideoFrameCallback(loop):requestAnimationFrame(loop);}
+}
+vid.addEventListener("play",()=>{play.textContent="إيقاف";loop();});
+vid.addEventListener("pause",()=>{play.textContent="تشغيل";renderStats();});
+vid.addEventListener("ended",()=>{play.textContent="تشغيل";renderStats();});
+vid.addEventListener("seeked",()=>{if(vid.paused){prev=null;frame();}});
+vid.addEventListener("timeupdate",()=>{if(!dragging&&vid.duration)seek.value=Math.round(vid.currentTime/vid.duration*1000);});
+vid.addEventListener("loadeddata",()=>{
+  msg.textContent=pl?"":"جارٍ تحميل نموذج تتبع الحركة…";
+  play.disabled=seek.disabled=rate.disabled=false;$("copy").disabled=false;
+  vid.currentTime=0;frame();
+});
+vid.addEventListener("error",()=>{msg.textContent="تعذّر قراءة هذا الفيديو. جرّب MP4 بصيغة H.264.";});
+
+play.onclick=()=>{vid.paused||vid.ended?vid.play():vid.pause();};
+seek.addEventListener("input",()=>{dragging=true;if(vid.duration)vid.currentTime=seek.value/1000*vid.duration;});
+seek.addEventListener("change",()=>{dragging=false;});
+rate.onchange=()=>{vid.playbackRate=parseFloat(rate.value);};
+$("showAng").onchange=()=>{if(vid.paused)frame();};
+$("file").onchange=e=>{
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  $("fname").textContent=f.name;vid.pause();prev=null;resetStats();
+  msg.textContent="جارٍ تحميل الفيديو…";
+  vid.src=URL.createObjectURL(f);vid.playbackRate=parseFloat(rate.value);vid.load();
+};
+$("copy").onclick=()=>{
+  const t="ملخص زوايا الحركة من الفيديو (أقل - أعلى):\n"+Object.keys(LABELS).map(k=>{const [a,b]=stats[k];return LABELS[k]+": "+(a>b?"غير متاح":a+"° - "+b+"°");}).join("\n");
+  const ok=()=>{$("cstat").textContent="تم النسخ";setTimeout(()=>{$("cstat").textContent="";},2000);};
+  try{navigator.clipboard.writeText(t).then(ok,()=>{$("cstat").textContent="تعذّر النسخ";});}catch(e){$("cstat").textContent="تعذّر النسخ";}
+};
+init();
+</script>
+</body>
+</html>
