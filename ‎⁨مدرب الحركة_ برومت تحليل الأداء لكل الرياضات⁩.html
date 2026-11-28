@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مدرب الحركة: برومت تحليل الأداء لكل الرياضات</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#eef2f6;--surface:#fff;--ink:#12202e;--muted:#5a6b7b;--line:#cfd8e1;--accent:#1f5fd6;--accent-ink:#fff;--soft:#dfe9fb;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1822;--surface:#17232f;--ink:#e8eef4;--muted:#9fb0c0;--line:#2b3a49;--accent:#6aa0ff;--accent-ink:#0b1420;--soft:#1d2f4a}}
+:root[data-theme="dark"]{--bg:#0f1822;--surface:#17232f;--ink:#e8eef4;--muted:#9fb0c0;--line:#2b3a49;--accent:#6aa0ff;--accent-ink:#0b1420;--soft:#1d2f4a}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Arabic",Tahoma,"Segoe UI",sans-serif;line-height:1.85;font-size:17px}
+main{max-width:980px;margin:0 auto;padding:0 20px 64px}
+header.hero{display:grid;grid-template-columns:1.2fr .8fr;gap:24px;align-items:center;padding:44px 0 28px}
+h1{font-size:clamp(28px,5vw,46px);line-height:1.3;margin:0 0 12px;font-weight:700}
+.lead{color:var(--muted);margin:0;max-width:34em}
+.hero svg{width:100%;max-width:260px;justify-self:center}
+.bone{stroke:var(--ink);stroke-width:3;stroke-linecap:round;fill:none}
+.joint{fill:var(--accent)}
+.flag{stroke:var(--accent);stroke-width:2;stroke-dasharray:4 5;fill:none}
+section{margin-top:40px}
+h2{font-size:24px;margin:0 0 6px}
+.sub{color:var(--muted);margin:0 0 18px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px}
+.builder{display:grid;grid-template-columns:1fr 1.1fr;gap:20px}
+label,.lbl{display:block;font-weight:500;margin:14px 0 6px;font-size:15px}
+.lbl:first-child{margin-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:15px;padding:6px 14px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+select,input[type=text]{width:100%;font:inherit;font-size:16px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+pre{margin:0;white-space:pre-wrap;word-wrap:break-word;font-family:inherit;font-size:15.5px;line-height:1.9;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:16px;min-height:280px}
+.copy{margin-top:12px;font:inherit;font-weight:700;font-size:16px;padding:10px 22px;border:0;border-radius:10px;background:var(--accent);color:var(--accent-ink);cursor:pointer}
+.status{margin-inline-start:12px;color:var(--muted);font-size:15px}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:12px;counter-reset:s}
+.steps li{counter-increment:s;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 18px 14px 18px;display:grid;grid-template-columns:38px 1fr;gap:12px;align-items:start}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--soft);color:var(--accent);font-weight:700}
+.steps b{display:block}
+.steps span{color:var(--muted);font-size:15.5px}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.tip{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.tip b{display:block;margin-bottom:4px}
+.tip p{margin:0;color:var(--muted);font-size:15.5px}
+.note{margin-top:40px;padding:16px 18px;border-inline-start:4px solid var(--accent);background:var(--soft);border-radius:8px;font-size:15.5px}
+.drop{display:block;border:2px dashed var(--line);border-radius:12px;padding:22px;text-align:center;cursor:pointer;color:var(--muted)}
+.drop:focus-within,.drop:hover{border-color:var(--accent)}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+video{display:block;width:100%;max-height:360px;margin-top:14px;border-radius:10px;background:#000}
+.frames{display:flex;gap:6px;overflow-x:auto;margin-top:12px}
+.frames img{height:64px;border-radius:6px;border:1px solid var(--line)}
+.result{white-space:pre-wrap;line-height:1.95;font-size:16px;margin-top:16px;padding:18px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.err{color:#c23a3a;margin-top:12px;font-size:15.5px}
+button[disabled]{opacity:.55;cursor:default}
+@media (max-width:720px){header.hero,.builder{grid-template-columns:1fr}.hero svg{max-width:200px;order:-1}}
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+  <div>
+    <h1>حلّل حركتك كما يفعل المدرب المحترف</h1>
+    <p class="lead">برومت واحد يصلح لكل الرياضات. اختر الرياضة والزاوية والهدف، وانسخ النص الجاهز، ثم ارفعه مع الفيديو أو اللقطات.</p>
+  </div>
+  <svg viewBox="0 0 220 260" role="img" aria-label="رسم هيكل عظمي لشخص في وضعية سكوات">
+    <path class="flag" d="M20 232H200"/>
+    <path class="bone" d="M112 38L110 68L108 112M110 68L82 84L62 70M110 68L140 84L160 70M108 112L84 150L96 206M108 112L140 150L124 206"/>
+    <circle class="bone" cx="113" cy="24" r="14"/>
+    <g class="joint"><circle cx="110" cy="68" r="6"/><circle cx="82" cy="84" r="6"/><circle cx="62" cy="70" r="6"/><circle cx="140" cy="84" r="6"/><circle cx="160" cy="70" r="6"/><circle cx="108" cy="112" r="7"/><circle cx="84" cy="150" r="7"/><circle cx="140" cy="150" r="7"/><circle cx="96" cy="206" r="6"/><circle cx="124" cy="206" r="6"/></g>
+  </svg>
+</header>
+
+<section>
+  <h2>صانع البرومت</h2>
+  <p class="sub">كل تغيير يُحدّث النص مباشرة.</p>
+  <div class="builder">
+    <div class="panel">
+      <div class="lbl">الرياضة أو الحركة</div>
+      <div class="chips" id="sports"></div>
+      <label for="custom">رياضة أخرى</label>
+      <input type="text" id="custom" placeholder="مثال: تنس، سباحة، ملاكمة">
+      <label for="angle">زاوية التصوير</label>
+      <select id="angle"><option>جانبية</option><option>أمامية</option><option>خلفية</option><option>عدة زوايا</option></select>
+      <label for="goal">الهدف</label>
+      <select id="goal"><option>الأداء</option><option>القوة</option><option>الوقاية من الإصابة</option><option>تحسين الشكل والقوام</option></select>
+      <label for="pain">ألم أو إصابة سابقة (اختياري)</label>
+      <input type="text" id="pain" placeholder="مثال: ألم في أسفل الظهر">
+    </div>
+    <div class="panel">
+      <pre id="out" aria-live="polite"></pre>
+      <button class="copy" id="copy" type="button">انسخ البرومت</button><span class="status" id="status"></span>
+    </div>
+  </div>
+</section>
+
+<section id="analyzer" hidden>
+  <h2>حلّل فيديوك الآن</h2>
+  <p class="sub">اختر فيديو قصيرًا (حتى دقيقة تقريبًا). تُستخرج منه لقطات على مدى الحركة ويحللها Claude بالبرومت أعلاه: الرياضة والزاوية والهدف التي اخترتها.</p>
+  <div class="panel">
+    <label class="drop" for="vid"><span id="dropTxt">اضغط لاختيار فيديو</span><input type="file" id="vid" accept="video/*"></label>
+    <video id="player" controls playsinline hidden></video>
+    <div class="frames" id="frames"></div>
+    <button class="copy" id="go" type="button" disabled>حلّل الفيديو</button><span class="status" id="astatus"></span>
+    <div class="err" id="aerr" role="alert"></div>
+    <div class="result" id="result" hidden></div>
+  </div>
+</section>
+
+<section>
+  <h2>ماذا سيتضمن التحليل؟</h2>
+  <p class="sub">يسير الرد دائمًا بهذا الترتيب.</p>
+  <ol class="steps">
+    <li><div><b>ملخص أهم 3 أخطاء</b><span>نظرة سريعة قبل التفاصيل.</span></div></li>
+    <li><div><b>تفصيل كل خطأ</b><span>المرحلة التي يظهر فيها، سببه الميكانيكي والتشريحي، وأثره على الأداء أو خطر الإصابة، مرتبة حسب الأولوية.</span></div></li>
+    <li><div><b>تعديلات فورية</b><span>تصحيحات عملية يمكن تطبيقها أثناء الحركة.</span></div></li>
+    <li><div><b>تمارين تصحيحية</b><span>تمرينان بسيطان لأهم الأخطاء.</span></div></li>
+    <li><div><b>الخلاصة</b><span>نقاط العمل الرئيسية للجلسة القادمة.</span></div></li>
+  </ol>
+</section>
+
+<section>
+  <h2>كيف تصوّر لتحصل على تحليل أدق</h2>
+  <div class="tips">
+    <div class="tip"><b>الزاوية المناسبة</b><p>جانبية للسكوات والديدلفت والجري. أمامية أو خلفية لتقييم توازن الركبتين والكتفين.</p></div>
+    <div class="tip"><b>الجسم كاملًا</b><p>من الرأس إلى الكاحلين، بإضاءة جيدة وخلفية بسيطة.</p></div>
+    <div class="tip"><b>عدد التكرارات</b><p>من 3 إلى 5 تكرارات، أو لقطات ثابتة للمراحل الأساسية: البداية، الأسفل، النهاية.</p></div>
+  </div>
+</section>
+
+<p class="note">التحليل يعتمد على ما يظهر في الصور أو الإطارات المرفوعة، وهو إرشاد تدريبي وليس تشخيصًا طبيًا. إن كان لديك ألم مستمر فراجع مختصًا.</p>
+</main>
+
+<script>
+(function(){
+  var sports=["سكوات","ديدلفت","جري","يوغا","بنش برس","سباحة","كرة القدم","كرة السلة","تنس","ملاكمة"];
+  var sel="سكوات";
+  var box=document.getElementById("sports");
+  var out=document.getElementById("out");
+  var custom=document.getElementById("custom"),angle=document.getElementById("angle"),goal=document.getElementById("goal"),pain=document.getElementById("pain");
+  sports.forEach(function(s){
+    var b=document.createElement("button");
+    b.type="button";b.className="chip";b.textContent=s;b.setAttribute("aria-pressed",s===sel);
+    b.onclick=function(){sel=s;custom.value="";mark();render();};
+    box.appendChild(b);
+  });
+  function mark(){Array.prototype.forEach.call(box.children,function(b){b.setAttribute("aria-pressed",!custom.value.trim()&&b.textContent===sel);});}
+  function render(){
+    var sport=custom.value.trim()||sel;
+    var p=pain.value.trim()||"لا يوجد";
+    out.textContent=
+"أنت مدرب خبير في الميكانيكا الحيوية وتحليل الحركة.\n"+
+"الرياضة/الحركة: "+sport+".\n"+
+"حلل الفيديو أو الصور المرفقة كالتالي:\n"+
+"1. ملخص سريع لأهم 3 أخطاء.\n"+
+"2. تفصيل كل خطأ: المرحلة التي يظهر فيها، السبب الميكانيكي والتشريحي، وتأثيره على الأداء أو خطر الإصابة، مرتبة حسب الأولوية.\n"+
+"3. تعديلات عملية فورية أثناء الحركة.\n"+
+"4. 1-2 تمرين تصحيحي لأهم الأخطاء.\n"+
+"5. خلاصة بنقاط العمل الرئيسية.\n\n"+
+"الزاوية: "+angle.value+".\n"+
+"هدفي: "+goal.value+".\n"+
+"ألم أو إصابة سابقة: "+p+".";
+  }
+  [custom,pain].forEach(function(e){e.addEventListener("input",function(){mark();render();});});
+  [angle,goal].forEach(function(e){e.addEventListener("change",render);});
+  var st=document.getElementById("status");
+  document.getElementById("copy").onclick=function(){
+    var t=out.textContent;
+    function ok(){st.textContent="تم النسخ";setTimeout(function(){st.textContent="";},2000);}
+    function fallback(){var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");ok();}catch(e){st.textContent="حدد النص وانسخه يدويًا";}document.body.removeChild(a);}
+    try{navigator.clipboard.writeText(t).then(ok,fallback);}catch(e){fallback();}
+  };
+  render();
+
+  /* ---- video analysis ---- */
+  var sample=null,maxN=8,frames=[],ctl=null;
+  var vid=document.getElementById("vid"),player=document.getElementById("player"),framesBox=document.getElementById("frames");
+  var go=document.getElementById("go"),ast=document.getElementById("astatus"),aerr=document.getElementById("aerr"),res=document.getElementById("result");
+  var drop=document.getElementById("dropTxt"),sec=document.getElementById("analyzer");
+  function setErr(m){aerr.textContent=m||"";}
+  try{
+    window.claude.use("sample").then(function(s){
+      if(!s)return;
+      return s.limits().then(function(l){
+        if(l&&l.images){sample=s;maxN=Math.min(8,l.images.maxCount||8);sec.hidden=false;}
+      });
+    }).catch(function(){});
+  }catch(e){}
+  function seek(v,t){return new Promise(function(ok,no){
+    var to=setTimeout(function(){no(new Error("seek"));},8000);
+    v.onseeked=function(){clearTimeout(to);ok();};
+    v.currentTime=t;
+  });}
+  function grab(v){return new Promise(function(ok,no){
+    var w=v.videoWidth,h=v.videoHeight,k=Math.min(1,960/Math.max(w,h));
+    var c=document.createElement("canvas");c.width=Math.round(w*k);c.height=Math.round(h*k);
+    c.getContext("2d").drawImage(v,0,0,c.width,c.height);
+    c.toBlob(function(b){b?ok(b):no(new Error("blob"));},"image/jpeg",0.85);
+  });}
+  function meta(v){return new Promise(function(ok,no){
+    if(v.readyState>=1&&v.duration){ok();return;}
+    v.onloadedmetadata=function(){ok();};
+    v.onerror=function(){no(new Error("load"));};
+  });}
+  vid.addEventListener("change",function(){
+    var f=vid.files&&vid.files[0];
+    setErr("");res.hidden=true;go.disabled=true;frames=[];framesBox.textContent="";
+    if(!f)return;
+    drop.textContent=f.name;
+    player.hidden=false;
+    player.src=URL.createObjectURL(f);
+    ast.textContent="جارٍ تجهيز اللقطات…";
+    meta(player).then(function(){
+      var d=player.duration;
+      if(!isFinite(d)||d<=0)throw new Error("dur");
+      var n=Math.max(3,Math.min(maxN,Math.ceil(d/2))),i=0,list=[];
+      function next(){
+        if(i>=n)return Promise.resolve();
+        var t=d*(i+0.5)/n;i++;
+        return seek(player,t).then(function(){return grab(player);}).then(function(b){
+          list.push({blob:b,t:t});
+          var im=document.createElement("img");im.alt="لقطة "+list.length;im.src=URL.createObjectURL(b);framesBox.appendChild(im);
+        }).then(next);
+      }
+      return next().then(function(){frames=list;});
+    }).then(function(){
+      ast.textContent=frames.length+" لقطات جاهزة";go.disabled=false;
+    }).catch(function(){
+      ast.textContent="";
+      setErr("تعذّر قراءة هذا الفيديو في المتصفح. جرّب صيغة MP4 (H.264) أو فيديو أقصر.");
+    });
+  });
+  go.addEventListener("click",function(){
+    if(!sample||!frames.length)return;
+    setErr("");res.hidden=false;res.textContent="";go.disabled=true;ast.textContent="Claude يحلل اللقطات…";
+    var times=frames.map(function(f,i){return (i+1)+": "+f.t.toFixed(1)+" ث";}).join("، ");
+    var prompt=out.textContent+"\n\nالصور المرفقة "+frames.length+" لقطات مأخوذة بالترتيب من فيديو واحد للحركة، وتوقيتها: "+times+".\n"+
+      "أشر إلى رقم اللقطة أو توقيتها عند ذكر كل خطأ. حلل ما يظهر فعلًا في اللقطات فقط، وإن لم تتضح نقطة بسبب الزاوية أو الإضاءة فاذكر ذلك صراحة بدل التخمين. "+
+      "اكتب بالعربية بنص عادي بلا رموز ماركداون (بلا نجوم أو #)، واستخدم عناوين مرقمة قصيرة. هذا إرشاد تدريبي وليس تشخيصًا طبيًا.";
+    ctl=new AbortController();
+    sample(prompt,{images:frames.map(function(f){return f.blob;}),modelTier:"default",cache:false,signal:ctl.signal,
+      onText:function(r){res.textContent=r.text;}
+    }).then(function(r){res.textContent=r.text;ast.textContent="اكتمل التحليل";})
+    .catch(function(e){
+      ast.textContent="";
+      var c=e&&e.code;
+      setErr(c==="not_granted"?"لم تُمنح صلاحية استخدام Claude لهذه الصفحة.":c==="rate_limited"?"تجاوزت الحد المؤقت. حاول بعد قليل.":"تعذّر إكمال التحليل. حاول مرة أخرى.");
+      if(e&&e.text&&!res.textContent)res.textContent=e.text;
+    }).then(function(){go.disabled=false;});
+  });
+})();
+</script>
+</body>
+</html>
